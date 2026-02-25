@@ -1,0 +1,60 @@
+version: "3.9"
+
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    container_name: vllm-server
+    restart: unless-stopped
+    ipc: host    # TP 통신에 shared memory 필요
+    env_file:
+      - ../.env
+
+    # GPU 4장 전부 할당
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+    ports:
+      - "${VLLM_PORT:-8000}:8000"
+
+    volumes:
+      - ${HOST_MODEL_DIR:-./models}:/models:ro
+
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=${VLLM_GPU_IDS:-all}
+      - HF_HUB_OFFLINE=1
+      - NCCL_P2P_DISABLE=1          # PCIe 환경: NVLink 없을 때 안정성
+      - VLLM_ATTENTION_BACKEND=FLASH_ATTN
+
+    command: >
+      --model ${MODEL_PATH:-/models/Qwen/Qwen3-14B}
+      --served-model-name ${MODEL_NAME:-Qwen3-14B}
+      --host 0.0.0.0
+      --port 8000
+      --tensor-parallel-size ${TENSOR_PARALLEL_SIZE:-4}
+      --dtype ${DTYPE:-bfloat16}
+      --max-model-len ${MAX_MODEL_LEN:-8192}
+      --gpu-memory-utilization ${GPU_MEMORY_UTILIZATION:-0.95}
+      --max-num-batched-tokens ${MAX_NUM_BATCHED_TOKENS:-8192}
+      --max-num-seqs ${MAX_NUM_SEQS:-256}
+      --enable-prefix-caching
+      --disable-log-requests
+      --enable-metrics
+
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s   # 14B + TP=4 로딩 시간 고려
+
+    networks:
+      - rag-network
+
+networks:
+  rag-network:
+    external: true

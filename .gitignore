@@ -22,3 +22,5 @@ build/
 coverage/
 
 retrieval/indexing_report.json
+__pycache__/
+*.pyc

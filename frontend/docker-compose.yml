@@ -1,0 +1,14 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    networks:
+      - rag-network
+
+networks:
+  rag-network:
+    external: true
+    name: ${RAG_NETWORK:-rag-network}

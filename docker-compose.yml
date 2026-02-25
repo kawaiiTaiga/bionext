@@ -1,0 +1,12 @@
+include:
+  - path: ./vllm/docker-compose.yml
+  - path: ./retrieval/docker-compose.yml
+  - path: ./orchestrator/docker-compose.yml
+  - path: ./locust/docker-compose.yml
+  - path: ./frontend/docker-compose.yml
+  - path: ./monitoring/docker-compose.yml
+
+networks:
+  rag-network:
+    name: ${RAG_NETWORK:-rag-network}
+    external: true

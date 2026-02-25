@@ -1,0 +1,24 @@
+services:
+  locust:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - ../.env
+    command: >
+      -f /mnt/locust/locustfile.py
+      --host ${LOCUST_HOST:-http://orchestrator:8080}
+      --headless
+      -u ${LOCUST_USERS:-200}
+      -r ${LOCUST_SPAWN_RATE:-20}
+      -t ${LOCUST_RUN_TIME:-10m}
+      --csv /results/locust_run
+    volumes:
+      - ../results:/results
+    networks:
+      - rag-network
+
+networks:
+  rag-network:
+    external: true
+    name: ${RAG_NETWORK:-rag-network}

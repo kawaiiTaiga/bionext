@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bionext RAG Demo</title>
+  <style>
+    body { font-family: ui-sans-serif, system-ui; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    textarea { width: 100%; min-height: 120px; }
+    button { margin-top: .5rem; padding: .5rem .8rem; }
+    pre { background: #f6f8fa; padding: .8rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Bionext RAG Frontend</h1>
+  <p>Orchestrator: <code id="base"></code></p>
+  <textarea id="q">HGPO, the patient vomited after 30 minutes, what should be done?</textarea>
+  <br />
+  <button id="send">Send</button>
+  <pre id="out"></pre>
+  <script>
+    const base = window.__ORCH_BASE__ || 'http://localhost:8080';
+    document.getElementById('base').textContent = base;
+    document.getElementById('send').onclick = async () => {
+      const question = document.getElementById('q').value;
+      const body = {
+        model: 'local-llm',
+        stream: false,
+        max_tokens: 256,
+        messages: [{ role: 'user', content: question }],
+        rag: { mode: 'vector', top_k: 5, context_budget_tokens: 3200 }
+      };
+      const res = await fetch(base + '/v1/chat/completions', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
+      });
+      const txt = await res.text();
+      document.getElementById('out').textContent = txt;
+    };
+  </script>
+</body>
+</html>
