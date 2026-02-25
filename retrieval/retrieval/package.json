@@ -1,0 +1,18 @@
+{
+  "name": "retrieval",
+  "version": "1.0.0",
+  "description": "RAG retrieval component for Bionext E2E tests",
+  "main": "src/indexer.js",
+  "scripts": {
+    "index": "node src/indexer.js",
+    "query": "node src/query.js",
+    "inspect": "node src/inspect_pdf.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@zilliz/milvus2-sdk-node": "^2.6.10",
+    "pdfjs-dist": "^5.4.624"
+  }
+}
