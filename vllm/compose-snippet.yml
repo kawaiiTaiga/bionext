@@ -21,7 +21,7 @@
       - ${HOST_MODEL_DIR:-./models}:/models:ro
     environment:
       - NVIDIA_VISIBLE_DEVICES=${VLLM_GPU_IDS:-all}
-      - HF_HUB_OFFLINE=1
+      - HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1}
       - NCCL_P2P_DISABLE=1
       - VLLM_ATTENTION_BACKEND=FLASH_ATTN
     command: >
@@ -37,7 +37,7 @@
       --max-num-seqs ${MAX_NUM_SEQS:-256}
       --enable-prefix-caching
       --disable-log-requests
-      --enable-metrics
+      --enforce-eager
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
       interval: 30s
